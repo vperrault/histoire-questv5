@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<meta name="theme-color" content="#1A1205">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Histoire Quest">
+<title>Histoire Quest</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --gold:#C9A84C;--gold2:#E8C76A;--sand:#F5E6C8;
+  --dark:#1A1205;--dark2:#241808;--dark3:#342510;
+  --txt:#F0E0B8;--txt2:#A08858;
+  --ok:#2D6A2D;--ok2:#4CAF50;--ko:#6A1F1F;--ko2:#E05050;
+  --radius:14px;
+}
+html,body{height:100%;overflow:hidden;background:var(--dark)}
+body{font-family:'Crimson Text',Georgia,serif;color:var(--txt);font-size:17px}
+#app{height:100vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:13px 18px 11px;background:var(--dark);border-bottom:1px solid var(--dark3);position:sticky;top:0;z-index:50}
+.topbar-title{font-family:'Cinzel',serif;font-size:15px;font-weight:700;color:var(--gold);letter-spacing:.06em}
+.topbar-xp{display:flex;align-items:center;gap:5px;background:var(--dark3);border-radius:20px;padding:4px 12px;font-size:12px;color:var(--gold);font-family:'Cinzel',serif}
+.screen{display:none;padding:18px;padding-bottom:48px}
+.screen.active{display:block}
+.banner{background:var(--dark2);border:1px solid var(--dark3);border-radius:var(--radius);overflow:hidden;margin-bottom:18px}
+.banner-img{width:100%;height:140px;background:linear-gradient(160deg,#2C1A08 0%,#1B3A5C 60%,#3D2B1F 100%);display:flex;align-items:center;justify-content:center;font-size:72px}
+.banner-body{padding:14px 16px}
+.banner-sub{font-family:'Cinzel',serif;font-size:10px;letter-spacing:.15em;color:var(--gold);margin-bottom:4px}
+.banner-h1{font-size:19px;font-weight:600;color:var(--sand);line-height:1.2;margin-bottom:6px}
+.banner-prob{font-size:13px;color:var(--txt2);font-style:italic;line-height:1.4}
+.xp-wrap{margin-bottom:18px}
+.xp-labels{display:flex;justify-content:space-between;font-size:12px;color:var(--txt2);margin-bottom:5px;font-family:'Cinzel',serif}
+.xp-bar{height:6px;background:var(--dark3);border-radius:3px;overflow:hidden}
+.xp-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));border-radius:3px;transition:width .6s}
+.sec-title{font-family:'Cinzel',serif;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--txt2);margin-bottom:10px}
+.sessions{display:flex;flex-direction:column;gap:9px;margin-bottom:14px}
+.sess-card{background:var(--dark2);border:1px solid var(--dark3);border-radius:var(--radius);padding:14px 16px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:border-color .15s}
+.sess-card.unlocked{border-color:rgba(201,168,76,.5)}
+.sess-card.done{border-color:var(--ok2);opacity:.85}
+.sess-icon{width:44px;height:44px;border-radius:10px;background:var(--dark3);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.sess-info{flex:1}
+.sess-name{font-family:'Cinzel',serif;font-size:12px;font-weight:700;color:var(--gold);margin-bottom:2px}
+.sess-desc{font-size:12px;color:var(--txt2);line-height:1.3}
+.sess-badge{font-family:'Cinzel',serif;font-size:10px;padding:3px 8px;border-radius:20px;border:1px solid rgba(201,168,76,.35);color:var(--gold);background:rgba(201,168,76,.1)}
+.quiz-hdr{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.btn-back{background:var(--dark3);border:none;color:var(--gold);width:36px;height:36px;border-radius:10px;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.q-progress{flex:1;height:6px;background:var(--dark3);border-radius:3px;overflow:hidden}
+.q-progress-fill{height:100%;background:var(--gold);border-radius:3px;transition:width .4s}
+.q-lives{display:flex;gap:3px}
+.heart{font-size:15px;transition:opacity .3s}
+.heart.lost{opacity:.15}
+.lesson-intro{background:var(--dark2);border:1px solid var(--dark3);border-radius:var(--radius);padding:20px;margin-bottom:16px}
+.lesson-emoji{font-size:40px;text-align:center;margin-bottom:12px}
+.lesson-title{font-family:'Cinzel',serif;font-size:16px;color:var(--gold);font-weight:700;margin-bottom:10px;text-align:center}
+.lesson-text{font-size:15px;line-height:1.6;color:var(--txt);margin-bottom:4px}
+.lesson-text b{color:var(--gold2);font-weight:600}
+.lesson-text i{color:var(--txt2)}
+.timeline{position:relative;padding-left:26px;margin:16px 0}
+.timeline::before{content:'';position:absolute;left:8px;top:0;bottom:0;width:2px;background:var(--dark3)}
+.tl-item{position:relative;margin-bottom:16px}
+.tl-dot{position:absolute;left:-22px;top:4px;width:12px;height:12px;border-radius:50%;border:2px solid var(--dark)}
+.tl-date{font-family:'Cinzel',serif;font-size:11px;font-weight:700;margin-bottom:2px}
+.tl-fact{font-size:14px;color:var(--txt);line-height:1.4}
+.bilan-card{background:var(--dark2);border-left:3px solid var(--gold);border-radius:0 var(--radius) var(--radius) 0;padding:18px;margin-bottom:14px}
+.bilan-title{font-family:'Cinzel',serif;font-size:13px;color:var(--gold);margin-bottom:10px;font-weight:700}
+.bilan-text{font-size:14px;line-height:1.6;color:var(--txt)}
+.bilan-text b{color:var(--gold2)}
+.q-card{background:var(--dark2);border:1px solid var(--dark3);border-radius:var(--radius);padding:20px;margin-bottom:14px}
+.q-type-badge{font-family:'Cinzel',serif;font-size:10px;letter-spacing:.1em;color:var(--txt2);margin-bottom:10px}
+.q-text{font-size:17px;line-height:1.5;color:var(--sand);font-weight:600}
+.mcq-grid{display:flex;flex-direction:column;gap:9px;margin-bottom:14px}
+.mcq-btn{background:var(--dark2);border:1.5px solid var(--dark3);color:var(--txt);border-radius:var(--radius);padding:13px 16px;font-size:15px;font-family:'Crimson Text',serif;cursor:pointer;text-align:left;line-height:1.3;transition:border-color .12s,background .12s}
+.mcq-btn.correct{background:var(--ok);border-color:var(--ok2);color:#90EE90}
+.mcq-btn.wrong{background:var(--ko);border-color:var(--ko2);color:#FFB0B0}
+.mcq-btn:disabled{cursor:default}
+.tf-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.tf-btn{background:var(--dark2);border:1.5px solid var(--dark3);color:var(--txt);border-radius:var(--radius);padding:16px 10px;font-size:16px;font-weight:600;font-family:'Cinzel',serif;cursor:pointer;text-align:center;transition:border-color .12s,background .12s}
+.tf-btn.correct{background:var(--ok);border-color:var(--ok2);color:#90EE90}
+.tf-btn.wrong{background:var(--ko);border-color:var(--ko2);color:#FFB0B0}
+.tf-btn:disabled{cursor:default}
+.input-wrap{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+.txt-input{background:var(--dark3);border:1.5px solid var(--dark3);color:var(--txt);border-radius:var(--radius);padding:13px 16px;font-size:16px;font-family:'Crimson Text',serif;width:100%;transition:border-color .15s}
+.txt-input:focus{outline:none;border-color:var(--gold)}
+.txt-input.correct{border-color:var(--ok2);background:var(--ok)}
+.txt-input.wrong{border-color:var(--ko2);background:var(--ko)}
+.btn-check{background:var(--dark3);border:1.5px solid rgba(201,168,76,.4);color:var(--gold);border-radius:var(--radius);padding:13px;font-size:15px;font-weight:700;font-family:'Cinzel',serif;cursor:pointer}
+.btn-check:disabled{opacity:.4;cursor:default}
+.feedback{border-radius:var(--radius);padding:13px 16px;margin-bottom:14px;display:none;animation:sUp .2s ease}
+@keyframes sUp{from{transform:translateY(8px);opacity:0}to{transform:translateY(0);opacity:1}}
+.feedback.ok{background:var(--ok);border:1px solid var(--ok2)}
+.feedback.ko{background:var(--ko);border:1px solid var(--ko2)}
+.feedback .fb-t{font-family:'Cinzel',serif;font-size:13px;font-weight:700;margin-bottom:3px}
+.feedback.ok .fb-t{color:#90EE90}
+.feedback.ko .fb-t{color:#FFB0B0}
+.feedback .fb-d{font-size:13px;color:var(--txt2);line-height:1.4}
+.btn-next{display:none;width:100%;background:var(--dark3);border:1.5px solid var(--gold);color:var(--gold);border-radius:var(--radius);padding:14px;font-size:14px;font-weight:700;font-family:'Cinzel',serif;cursor:pointer;letter-spacing:.06em;margin-bottom:10px}
+.btn-primary{display:block;width:100%;background:linear-gradient(135deg,var(--dark3),#4A3510);border:1.5px solid var(--gold);color:var(--gold);border-radius:var(--radius);padding:15px;font-size:14px;font-weight:700;font-family:'Cinzel',serif;cursor:pointer;letter-spacing:.06em;margin-bottom:10px;text-align:center}
+.btn-secondary{display:block;width:100%;background:var(--dark2);border:1px solid var(--dark3);color:var(--txt2);border-radius:var(--radius);padding:13px;font-size:13px;font-weight:600;font-family:'Cinzel',serif;cursor:pointer;text-align:center;margin-bottom:8px}
+.flashcard{background:var(--dark2);border:1.5px solid rgba(201,168,76,.4);border-radius:var(--radius);padding:24px 20px;margin-bottom:16px;text-align:center;min-height:160px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer}
+.fc-word{font-family:'Cinzel',serif;font-size:22px;font-weight:700;color:var(--gold);margin-bottom:8px}
+.fc-tap{font-size:12px;color:var(--txt2);font-style:italic}
+.flashcard.flipped{background:rgba(201,168,76,.08)}
+.fitb-card{background:var(--dark2);border:1px solid var(--dark3);border-radius:var(--radius);padding:20px;margin-bottom:14px}
+.fitb-badge{font-family:'Cinzel',serif;font-size:10px;letter-spacing:.1em;color:var(--txt2);margin-bottom:12px}
+.fitb-text{font-size:16px;line-height:2.2;color:var(--txt)}
+.fitb-blank{display:inline-block;border-bottom:2px solid var(--gold);min-width:80px;padding:0 4px;font-family:'Cinzel',serif;font-size:13px;color:var(--gold2);text-align:center;vertical-align:bottom;margin:0 3px;cursor:pointer;background:rgba(201,168,76,.08);border-radius:4px 4px 0 0}
+.fitb-blank.correct{border-color:var(--ok2);color:#90EE90;background:rgba(45,106,45,.3)}
+.fitb-blank.wrong{border-color:var(--ko2);color:#FFB0B0;background:rgba(106,31,31,.3)}
+.fitb-choices{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.fitb-choice{background:var(--dark3);border:1.5px solid rgba(201,168,76,.3);color:var(--gold);border-radius:20px;padding:7px 14px;font-size:13px;font-family:'Cinzel',serif;cursor:pointer;transition:background .12s}
+.fitb-choice.used{opacity:.3;cursor:default}
+.fitb-validate{display:block;width:100%;background:var(--dark3);border:1.5px solid var(--gold);color:var(--gold);border-radius:var(--radius);padding:13px;font-size:14px;font-weight:700;font-family:'Cinzel',serif;cursor:pointer;letter-spacing:.05em;margin-bottom:10px}
+.gong-screen{text-align:center;padding:10px 0}
+.gong-title{font-family:'Cinzel',serif;font-size:17px;color:var(--gold);margin-bottom:8px;font-weight:700}
+.gong-msg{font-size:15px;color:var(--txt2);font-style:italic;line-height:1.6;margin-bottom:20px}
+.gong-circle-wrap{position:relative;width:180px;height:180px;margin:0 auto 24px}
+.gong-ring{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(201,168,76,.3);animation:gongRing 3s ease-out infinite}
+.gong-ring:nth-child(2){animation-delay:1s}
+.gong-ring:nth-child(3){animation-delay:2s}
+@keyframes gongRing{0%{transform:scale(.5);opacity:.8}100%{transform:scale(1.6);opacity:0}}
+.gong-inner{position:absolute;inset:20px;border-radius:50%;background:radial-gradient(circle,#4A3510,#241808);border:2px solid rgba(201,168,76,.5);display:flex;align-items:center;justify-content:center;font-size:52px;animation:breathe 4s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.gong-timer{font-family:'Cinzel',serif;font-size:42px;font-weight:900;color:var(--gold2);margin-bottom:6px}
+.gong-timer.urgent{color:var(--ko2)}
+.gong-timer-lbl{font-size:12px;color:var(--txt2);margin-bottom:24px}
+.gong-skip{background:transparent;border:1px solid var(--dark3);color:var(--txt2);border-radius:var(--radius);padding:10px 20px;font-size:13px;font-family:'Cinzel',serif;cursor:pointer}
+.illus-wrap{border-radius:var(--radius);overflow:hidden;margin-bottom:14px;border:1px solid var(--dark3)}
+.illus-wrap svg{display:block;width:100%;height:auto}
+.illus-caption{font-size:11px;color:var(--txt2);text-align:center;padding:6px;font-style:italic;border-top:1px solid var(--dark3);background:var(--dark2)}
+.errors-recap{background:var(--dark2);border:1px solid var(--ko2);border-radius:var(--radius);padding:16px;margin-bottom:14px}
+.errors-recap-title{font-family:'Cinzel',serif;font-size:13px;color:var(--ko2);margin-bottom:12px;font-weight:700}
+.error-item{border-left:3px solid var(--ko2);padding:8px 10px;margin-bottom:8px;border-radius:0 8px 8px 0;background:rgba(106,31,31,.2)}
+.error-q{font-size:13px;color:var(--txt);margin-bottom:3px}
+.error-ans{font-size:12px;color:var(--ok2)}
+.encourage-box{text-align:center;background:linear-gradient(135deg,rgba(201,168,76,.15),rgba(201,168,76,.05));border:1px solid rgba(201,168,76,.3);border-radius:var(--radius);padding:18px 16px;margin-bottom:14px}
+.encourage-star{font-size:36px;margin-bottom:8px}
+.encourage-txt{font-size:15px;color:var(--sand);line-height:1.5;font-style:italic}
+.ranking-card{background:var(--dark2);border:1px solid var(--dark3);border-radius:var(--radius);padding:16px;margin-bottom:14px}
+.ranking-title{font-family:'Cinzel',serif;font-size:13px;color:var(--gold);margin-bottom:12px;font-weight:700;text-align:center}
+.rank-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;margin-bottom:6px;background:var(--dark3)}
+.rank-row.r1{background:rgba(201,168,76,.2);border:1px solid var(--gold)}
+.rank-row.r2{background:rgba(180,180,180,.1);border:1px solid #888}
+.rank-row.r3{background:rgba(180,100,30,.15);border:1px solid #B46A1E}
+.rank-medal{font-size:18px;width:24px;text-align:center}
+.rank-info{flex:1}
+.rank-name{font-family:'Cinzel',serif;font-size:12px;color:var(--gold)}
+.rank-date{font-size:11px;color:var(--txt2)}
+.rank-pts{font-family:'Cinzel',serif;font-size:16px;font-weight:700;color:var(--gold2)}
+.rank-input-row{display:flex;gap:8px;margin-bottom:12px}
+.rank-input{flex:1;background:var(--dark3);border:1.5px solid var(--dark3);color:var(--txt);border-radius:var(--radius);padding:10px 14px;font-size:15px;font-family:'Crimson Text',serif}
+.rank-input:focus{outline:none;border-color:var(--gold)}
+.rank-save-btn{background:var(--dark3);border:1.5px solid var(--gold);color:var(--gold);border-radius:var(--radius);padding:10px 16px;font-size:13px;font-weight:700;font-family:'Cinzel',serif;cursor:pointer;white-space:nowrap}
+.results-hero{text-align:center;padding:16px 0 20px}
+.results-emblem{font-size:56px;margin-bottom:8px}
+.results-title{font-family:'Cinzel',serif;font-size:22px;font-weight:900;color:var(--gold);margin-bottom:4px}
+.results-sub{font-size:14px;color:var(--txt2);font-style:italic}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.stat{background:var(--dark2);border:1px solid var(--dark3);border-radius:var(--radius);padding:14px;text-align:center}
+.stat-val{font-family:'Cinzel',serif;font-size:26px;font-weight:900;color:var(--gold2)}
+.stat-lbl{font-size:12px;color:var(--txt2);margin-top:3px}
+.toast{position:fixed;top:66px;left:50%;transform:translateX(-50%) translateY(-16px);background:var(--dark3);border:1px solid var(--gold);border-radius:20px;padding:7px 18px;font-family:'Cinzel',serif;font-size:13px;color:var(--gold);opacity:0;transition:all .3s;z-index:200;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="topbar">
+    <div class="topbar-title">Histoire Quest</div>
+    <div class="topbar-xp">* <span id="xp-disp">0</span> XP</div>
+  </div>
+
+  <div id="screen-home" class="screen active">
+    <div class="banner">
+      <div class="banner-img">&#128333;</div>
+      <div class="banner-body">
+        <div class="banner-sub">Chapitre 5 - 6eme</div>
+        <div class="banner-h1">La naissance du monotheisme juif</div>
+        <div class="banner-prob"><i>Quand et dans quelles circonstances le monotheisme juif est-il ne ?</i></div>
+      </div>
+    </div>
+    <div class="xp-wrap">
+      <div class="xp-labels"><span>Progression</span><span id="xp-label">0 / 700 XP</span></div>
+      <div class="xp-bar"><div class="xp-fill" id="xp-fill" style="width:0%"></div></div>
+    </div>
+    <div class="sec-title">Sessions de revision</div>
+    <div class="sessions" id="sessions-list"></div>
+    <button class="btn-secondary" id="btn-ranking">&#127942; Voir le classement</button>
+  </div>
+
+  <div id="screen-session" class="screen">
+    <div class="quiz-hdr">
+      <button class="btn-back" id="btn-back">&#8592;</button>
+      <div class="q-progress"><div class="q-progress-fill" id="q-pfill" style="width:0%"></div></div>
+      <div class="q-lives" id="q-lives"></div>
+    </div>
+    <div id="session-content"></div>
+  </div>
+
+  <div id="screen-results" class="screen">
+    <div class="results-hero">
+      <div class="results-emblem" id="res-emblem">&#127963;</div>
+      <div class="results-title" id="res-title">Bien joue !</div>
+      <div class="results-sub" id="res-sub">Session terminee</div>
+    </div>
+    <div class="encourage-box" id="res-encourage" style="display:none">
+      <div class="encourage-star" id="res-star">&#11088;</div>
+      <div class="encourage-txt" id="res-txt"></div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat"><div class="stat-val" id="res-score">0</div><div class="stat-lbl">Points</div></div>
+      <div class="stat"><div class="stat-val" id="res-correct">0</div><div class="stat-lbl">Bonnes rep.</div></div>
+      <div class="stat"><div class="stat-val" id="res-xp">+0</div><div class="stat-lbl">XP gagnes</div></div>
+      <div class="stat"><div class="stat-val" id="res-total">0/7</div><div class="stat-lbl">Sessions</div></div>
+    </div>
+    <div id="res-errors"></div>
+    <div class="ranking-card">
+      <div class="ranking-title">&#127942; Enregistrer mon score</div>
+      <div class="rank-input-row">
+        <input type="text" class="rank-input" id="rank-input" placeholder="Ton prenom..." maxlength="20" autocomplete="off">
+        <button class="rank-save-btn" id="rank-save">Sauver</button>
+      </div>
+      <div id="ranking-mini"></div>
+    </div>
+    <button class="btn-primary" id="btn-retry">Recommencer</button>
+    <button class="btn-secondary" id="btn-home">Accueil</button>
+  </div>
+
+  <div id="screen-ranking" class="screen">
+    <div class="quiz-hdr">
+      <button class="btn-back" id="btn-ranking-back">&#8592;</button>
+      <div style="font-family:Cinzel,serif;font-size:14px;color:var(--gold);font-weight:700">&#127942; Classement</div>
+      <div></div>
+    </div>
+    <div class="ranking-card">
+      <div class="ranking-title">Les 5 meilleurs scores</div>
+      <div id="ranking-full"></div>
+    </div>
+    <button class="btn-secondary" id="btn-ranking-home">Retour accueil</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+var SESSIONS = [
+{
+  id:'s1', name:'Session 1 - Introduction',
+  icon:'&#128507;', desc:'Sens global + frise chronologique',
+  xpReward:80,
+  steps:[
+    {type:'lesson', emoji:'&#127758;', title:'Vue d ensemble',
+     text:'Le chapitre repond a une grande question : <b>comment le peuple hebreu a-t-il invente le monotheisme</b> - la croyance en un seul dieu ?<br><br>Il y a <b>deux sources</b> : la <b>Bible hebraique</b>, qui raconte l\'histoire du peuple juif, et les <b>historiens et archeologues</b>, qui cherchent des preuves concretes.<br><br>Le cours est en <b>3 parties</b> :<br>1 - Les Hebreux d\'apres la Bible (Abraham, Moise)<br>2 - Les Hebreux d\'apres les historiens (royaumes, invasions)<br>3 - La pratique du judaisme (Temple, synagogues, fetes)'},
+    {type:'timeline', title:'La frise chronologique',
+     events:[
+       {date:'XIIIe s. av. J.-C.', fact:'Moise et la fuite d\'Egypte (selon la Bible)', bc:true},
+       {date:'Xe s. av. J.-C.', fact:'Regne de David - Jérusalem devient capitale', bc:true},
+       {date:'Xe s. av. J.-C.', fact:'Salomon construit le premier Temple de Jerusalem', bc:true},
+       {date:'VIIIe-IIe s. av. J.-C.', fact:'Redaction de la Bible hebraique', bc:true},
+       {date:'VIIIe s. av. J.-C.', fact:'Les Assyriens conquerent le royaume d\'Israel (nord)', bc:true},
+       {date:'VIe s. av. J.-C.', fact:'Les Babyloniens detruisent Judee - exil a Babylone', bc:true},
+       {date:'70 apr. J.-C.', fact:'Les Romains brulent le second Temple', bc:false},
+       {date:'135 apr. J.-C.', fact:'Les Romains interdisent Jerusalem aux Juifs - grande diaspora', bc:false}
+     ]},
+    {type:'mcq', q:'Combien de grandes parties compte ce chapitre ?',
+     choices:['2','3','4','5'], answer:'3',
+     explain:'Le cours est divise en 3 parties : les Hebreux selon la Bible, selon les historiens, et la pratique du judaisme.'},
+    {type:'mcq', q:'Qu\'est-ce que le monotheisme ?',
+     choices:['Croire en plusieurs dieux','Croire en un seul dieu','Ne pas croire en Dieu','Adorer la nature'],
+     answer:'Croire en un seul dieu',
+     explain:'Monotheisme vient du grec "mono" (un seul) et "theos" (dieu). Chez les Hebreux, ce dieu unique s\'appelle Yahve.'},
+    {type:'tf', q:'La Bible hebraique est la seule source utilisee par les historiens pour etudier les Hebreux.',
+     answer:false,
+     explain:'Faux ! Les historiens utilisent aussi l\'archeologie et d\'autres sources ecrites.'},
+    {type:'mcq', q:'Quand les Romains brulent-ils le second Temple de Jerusalem ?',
+     choices:['70 av. J.-C.','135 av. J.-C.','70 apr. J.-C.','135 apr. J.-C.'],
+     answer:'70 apr. J.-C.',
+     explain:'En 70 apres J.-C., les Romains brulent le second Temple, amplifiant la diaspora juive.'}
+  ]
+},
+{
+  id:'s2', name:'Session 2 - Abraham et Moise',
+  icon:'&#128214;', desc:'Les Hebreux d\'apres la Bible',
+  xpReward:100,
+  steps:[
+    {type:'lesson', emoji:'&#128220;', title:'I. Les Hebreux d\'apres la Bible',
+     text:'La <b>Bible hebraique</b> a ete redigee entre le <b>VIIIe et le IIe siecle avant J.-C.</b><br><br><b>Abraham</b> passe une <b>alliance avec Yahve</b> : Dieu lui promet la terre de Canaan. Une famine chasse les descendants d\'Abraham en <b>Egypte</b> ou ils deviennent esclaves de Pharaon.<br><br>Puis <b>Moise</b> libere les Hebreux et les conduit dans le desert. Sur le mont Sinai, Dieu lui remet les <b>Dix Commandements</b> graves sur les Tables de la Loi.'},
+    {type:'illustration', kind:'tables'},
+    {type:'mcq', q:'Qui est Abraham dans la tradition hebraique ?',
+     choices:['Un roi d\'Israel','Le prophete qui passe une alliance avec Yahve','L\'auteur de la Bible','Un pharaon d\'Egypte'],
+     answer:'Le prophete qui passe une alliance avec Yahve',
+     explain:'Abraham passe une alliance avec Yahve : Dieu lui promet la terre de Canaan en echange de sa fidelite.'},
+    {type:'mcq', q:'Pourquoi les descendants d\'Abraham partent-ils en Egypte ?',
+     choices:['Pour fuir les Assyriens','A cause d\'une guerre','A cause d\'une famine','Pour construire les pyramides'],
+     answer:'A cause d\'une famine',
+     explain:'Une famine chasse les descendants d\'Abraham vers l\'Egypte.'},
+    {type:'tf', q:'Moise recoit les Dix Commandements au bord du Nil.',
+     answer:false,
+     explain:'Faux ! C\'est sur le mont Sinai, dans le desert, que Dieu donne les Dix Commandements a Moise.'},
+    {type:'input', q:'Sur quelle montagne Dieu donne-t-il les Dix Commandements a Moise ?',
+     answer:'sinai', display:'Sinai',
+     explain:'Le mont Sinai est dans le desert. C\'est la que Dieu remet a Moise les Tables de la Loi.'},
+    {type:'mcq', q:'Que sont les Dix Commandements ?',
+     choices:['Les regles de construction du Temple','Des regles religieuses et de vie en commun donnees par Dieu a Moise','La liste des rois d\'Israel','Les recits de la creation du monde'],
+     answer:'Des regles religieuses et de vie en commun donnees par Dieu a Moise',
+     explain:'Les Dix Commandements melent regles religieuses (honorer Dieu) et regles de vie en commun (ne pas tuer, voler...).'},
+    {type:'tf', q:'D\'apres les archeologues, la fuite d\'Egypte telle que la decrit la Bible est difficile a confirmer historiquement.',
+     answer:true,
+     explain:'Vrai ! Au XIIIe siecle av. J.-C., les Egyptiens dominaient aussi Canaan. Les archeologues manquent de preuves concretes de cet exode.'},
+    {type:'mcq', q:'Comment s\'appelle la terre promise par Dieu a Abraham ?',
+     choices:['Babylone','L\'Egypte','Le pays de Canaan','La Mesopotamie'],
+     answer:'Le pays de Canaan',
+     explain:'Le pays de Canaan correspond a l\'actuelle Palestine. C\'est la "Terre promise" dans la Bible hebraique.'}
+  ]
+},
+{
+  id:'s3', name:'Session 3 - Royaumes et invasions',
+  icon:'&#9876;', desc:'Les Hebreux d\'apres les historiens',
+  xpReward:100,
+  steps:[
+    {type:'lesson', emoji:'&#127984;', title:'II. Les Hebreux d\'apres les historiens',
+     text:'De retour a Canaan, les Hebreux fondent le <b>royaume d\'Israel</b>. Le roi <b>David</b> (atteste historiquement) fait de <b>Jerusalem</b> la capitale. Son fils <b>Salomon</b> aurait construit le <b>premier Temple</b>.<br><br>Apres Salomon, le territoire se divise en <b>deux royaumes</b> :<br>- <b>Royaume d\'Israel</b> (nord) : conquis par les <b>Assyriens</b> au <b>VIIIe s. av. J.-C.</b><br>- <b>Royaume de Judee</b> (sud) : detruit par les <b>Babyloniens</b> au <b>VIe s. av. J.-C.</b><br><br>Les <b>Romains</b> brulent le second Temple en <b>70 apr. J.-C.</b> et interdisent Jerusalem en <b>135 apr. J.-C.</b> : c\'est la <b>diaspora</b>.'},
+    {type:'illustration', kind:'map'},
+    {type:'mcq', q:'Quel roi fait de Jerusalem la capitale du royaume d\'Israel ?',
+     choices:['Abraham','Moise','David','Salomon'],
+     answer:'David',
+     explain:'C\'est le roi David dont l\'existence est attestee par les historiens. Il fait de Jerusalem la capitale.'},
+    {type:'mcq', q:'Qui conquerit le royaume d\'Israel (nord) au VIIIe siecle av. J.-C. ?',
+     choices:['Les Babyloniens','Les Romains','Les Assyriens','Les Egyptiens'],
+     answer:'Les Assyriens',
+     explain:'Le royaume d\'Israel (au nord) est conquis par les Assyriens au VIIIe siecle av. J.-C.'},
+    {type:'mcq', q:'Qui detruit le royaume de Judee et emmene les Hebreux a Babylone ?',
+     choices:['Les Assyriens','Les Romains','Les Perses','Les Babyloniens'],
+     answer:'Les Babyloniens',
+     explain:'Au VIe siecle av. J.-C., les Babyloniens detruisent le royaume de Judee et emmenent les Hebreux en captivite.'},
+    {type:'tf', q:'L\'existence du roi Salomon est prouvee par les archeologues.',
+     answer:false,
+     explain:'Faux ! L\'existence de Salomon n\'est pas attestee historiquement, contrairement a son pere David.'},
+    {type:'input', q:'En quelle annee les Romains brulent-ils le second Temple de Jerusalem ?',
+     answer:'70', display:'70 apr. J.-C.',
+     explain:'En 70 apres J.-C., les Romains brulent le second Temple, ce qui amplifie la diaspora juive.'},
+    {type:'mcq', q:'Que signifie le mot "diaspora" ?',
+     choices:['Alliance entre deux peuples','Temple juif','Dispersion d\'un peuple','Fete religieuse'],
+     answer:'Dispersion d\'un peuple',
+     explain:'Diaspora vient du grec et signifie "dispersion". Elle designe la dispersion des Juifs a travers le monde.'},
+    {type:'tf', q:'Le nom "Juifs" vient du royaume de Judee.',
+     answer:true,
+     explain:'Vrai ! Le mot "Juifs" designe les descendants des Hebreux du royaume de Juda, a partir de l\'exil a Babylone.'}
+  ]
+},
+{
+  id:'s4', name:'Session 4 - Pratique du judaisme',
+  icon:'&#128333;', desc:'Temple, synagogues, fetes et arts',
+  xpReward:100,
+  steps:[
+    {type:'lesson', emoji:'&#10017;', title:'III. La pratique du judaisme',
+     text:'Apres la destruction du Temple, le culte change. Le <b>shabbat</b>, les juifs se reunissent dans les <b>synagogues</b> pour prier et lire la <b>Torah</b>.<br><br>Les <b>rabbins</b> deviennent les chefs religieux. Les juifs respectent des <b>regles alimentaires</b> et commemborent des fetes importantes.<br><br>La plus importante est <b>Pessah</b> (la Paque juive), qui rappelle la sortie d\'Egypte.<br><br>Dans les arts, les grands symboles sont le <b>Temple</b>, l\'<b>Arche d\'alliance</b> et la <b>Menorah</b> (chandelier a 7 branches).'},
+    {type:'mcq', q:'Ou les Juifs se reunissent-ils pour prier apres la destruction du Temple ?',
+     choices:['Dans les cathedrales','Dans les mosquees','Dans les synagogues','Dans les temples grecs'],
+     answer:'Dans les synagogues',
+     explain:'La synagogue est le lieu de culte juif depuis la diaspora. Les Juifs y prient et lisent la Torah.'},
+    {type:'mcq', q:'Qu\'est-ce que le shabbat ?',
+     choices:['Une fete annuelle','Un livre sacre','Le jour de repos du vendredi soir au samedi soir','Le nom du premier Temple'],
+     answer:'Le jour de repos du vendredi soir au samedi soir',
+     explain:'Le shabbat est le jour de repos consacre a Dieu, du vendredi soir au samedi soir.'},
+    {type:'mcq', q:'Quelle est la fete juive la plus importante ?',
+     choices:['Hanoukka','Pessah','Pourim','Yom Kippour'],
+     answer:'Pessah',
+     explain:'Pessah (la Paque juive) est la fete la plus importante. Elle commemore la sortie d\'Egypte sous Moise.'},
+    {type:'tf', q:'La Torah designe les cinq premiers livres de la Bible.',
+     answer:true,
+     explain:'Vrai ! Torah signifie "Loi" en hebreu. Il s\'agit des 5 premiers livres de la Bible.'},
+    {type:'mcq', q:'Comment s\'appelle le chandelier a 7 branches, symbole du judaisme ?',
+     choices:['L\'Arche d\'alliance','La Menorah','La Torah','Le Talmud'],
+     answer:'La Menorah',
+     explain:'La Menorah est un chandelier a 7 branches, l\'un des grands symboles du judaisme.'},
+    {type:'tf', q:'Les rabbins sont les chefs politiques des communautes juives.',
+     answer:false,
+     explain:'Faux ! Les rabbins sont les chefs RELIGIEUX des communautes juives.'},
+    {type:'mcq', q:'Quelle fete juive commemore la sortie d\'Egypte ?',
+     choices:['Hanoukka','Kippour','Pessah','Souccot'],
+     answer:'Pessah',
+     explain:'Pessah est la Paque juive. Elle rappelle la liberation des Hebreux de l\'esclavage en Egypte.'}
+  ]
+},
+{
+  id:'s5', name:'Session 5 - Flashcards definitions',
+  icon:'&#127183;', desc:'Apprends tout le vocabulaire cle',
+  xpReward:120,
+  steps:[
+    {type:'lesson', emoji:'&#128218;', title:'Les mots cles du chapitre',
+     text:'Cette session te propose d\'apprendre <b>tous les mots de vocabulaire</b> du chapitre.<br><br>Pour chaque mot, <b>lis d\'abord la definition</b> en cliquant sur la carte, puis essaie de te souvenir du mot pour la question suivante.<br><br>Ces definitions sont exactement celles de ton cours.'},
+    {type:'flashcard', word:'Bible hebraique', def:'Mot grec signifiant "les livres". Designe le livre sacre des juifs, comprenant plusieurs parties redigees a des epoques differentes.', source:'Vocabulaire - Partie I'},
+    {type:'flashcard', word:'Monotheisme', def:'Religion dans laquelle on ne croit qu\'en un seul Dieu. Chez les Hebreux, ce dieu unique s\'appelle Yahve.', source:'Vocabulaire - Partie I'},
+    {type:'flashcard', word:'Pays de Canaan', def:'Palestine actuelle, appelee aussi "Terre promise" dans la Bible hebraique. C\'est la terre que Dieu promet a Abraham.', source:'Vocabulaire - Partie I'},
+    {type:'flashcard', word:'Yahve', def:'Nom donne a Dieu par les Hebreux. C\'est le dieu unique du monotheisme juif.', source:'Vocabulaire - Partie I'},
+    {type:'flashcard', word:'Juifs', def:'Nom donne aux descendants des Hebreux du royaume de Juda, a partir de l\'exil a Babylone.', source:'Vocabulaire - Partie II'},
+    {type:'flashcard', word:'Diaspora', def:'Mot grec signifiant "dispersion". Designe la dispersion des Juifs a travers le monde depuis la chute des royaumes.', source:'Vocabulaire - Partie II'},
+    {type:'flashcard', word:'Shabbat', def:'Jour de repos consacre a Dieu, du vendredi soir au samedi soir.', source:'Vocabulaire - Partie III'},
+    {type:'flashcard', word:'Synagogue', def:'Lieu de culte ou les juifs se rassemblent pour prier et lire la Torah, apres la destruction du Temple.', source:'Vocabulaire - Partie III'},
+    {type:'flashcard', word:'Torah', def:'Mot hebreu signifiant "Loi". Designe les cinq premiers livres de la Bible, contenant les regles donnees par Dieu.', source:'Vocabulaire - Partie III'},
+    {type:'flashcard', word:'Rabbin', def:'Chef religieux d\'une communaute juive, qui etudie et commente les ecrits bibliques.', source:'Vocabulaire - Partie III'},
+    {type:'mcq', q:'Que signifie le mot "Torah" en hebreu ?',
+     choices:['Dieu','Loi','Temple','Alliance'],
+     answer:'Loi',
+     explain:'Torah signifie "Loi" en hebreu. C\'est le nom des cinq premiers livres de la Bible.'},
+    {type:'input', q:'Comment appelle-t-on la dispersion des Juifs a travers le monde ?',
+     answer:'diaspora', display:'Diaspora',
+     explain:'Diaspora vient du grec "dispersion". C\'est un terme cle pour comprendre l\'histoire du peuple juif.'},
+    {type:'mcq', q:'Quel est le nom hebreu de Dieu ?',
+     choices:['Allah','Yahve','Jesus','Elohim'],
+     answer:'Yahve',
+     explain:'Yahve est le nom donne a Dieu par les Hebreux, le dieu unique du monotheisme juif.'}
+  ]
+},
+{
+  id:'s6', name:'Session 6 - Bilans a retenir',
+  icon:'&#128203;', desc:'Les 3 resumes officiels du cours',
+  xpReward:100,
+  steps:[
+    {type:'lesson', emoji:'&#128203;', title:'Les bilans du chapitre',
+     text:'Cette session presente les <b>3 bilans</b> du cours - les resumes officiels de ta prof.<br><br>Lis-les attentivement. Une <b>pause de memorisation</b> suivra chaque bilan, puis un <b>texte a trous</b> pour verifier que tu as bien retenu.'},
+    {type:'bilan', title:'Bilan 1 - Les Hebreux d\'apres la Bible',
+     text:'La Bible hebraique, redigee entre le VIIIe et le IIe siecle avant J.-C., propose une histoire des origines du peuple hebreu, <b>premier peuple monotheiste</b> de l\'histoire.<br><br>La Genese raconte le parcours des Hebreux jusqu\'au pays de Canaan sous la direction d\'<b>Abraham</b>, qui a passe une <b>alliance avec Yahve</b>. Chasse par une famine, le peuple s\'installe en Egypte ou il devient esclave de Pharaon.<br><br>L\'Exode fait le recit de leur fuite a travers le desert sous la conduite de <b>Moise</b>. Dieu lui donne sur le mont Sinai les <b>dix Commandements</b> graves sur les <b>Tables de la Loi</b>.'},
+    {type:'gong', duration:45},
+    {type:'fitb', segments:[
+      {t:'La Bible hebraique propose une histoire du peuple hebreu, premier peuple '},
+      {blank:'monotheiste', alt:['polytheiste','chretien','romain']},
+      {t:'. Abraham a passe une '},
+      {blank:'alliance', alt:['guerre','fuite','loi']},
+      {t:' avec Yahve. Moise recoit les dix Commandements sur le mont '},
+      {blank:'Sinai', alt:['Olympe','Calvaire','Nebo']},
+      {t:'.'}
+    ]},
+    {type:'mcq', q:'Quelle partie de la Bible raconte la fuite d\'Egypte ?',
+     choices:['La Genese','Le Levitique','L\'Exode','Les Nombres'],
+     answer:'L\'Exode',
+     explain:'L\'Exode (du grec "sortie") raconte la fuite des Hebreux hors d\'Egypte sous la conduite de Moise.'},
+    {type:'tf', q:'La Genese est la partie de la Bible qui raconte la fuite d\'Egypte.',
+     answer:false,
+     explain:'Faux ! C\'est l\'Exode qui raconte la fuite. La Genese raconte la creation du monde et l\'histoire d\'Abraham.'},
+    {type:'bilan', title:'Bilan 2 - Les Hebreux d\'apres les historiens',
+     text:'De retour a Canaan, les Hebreux fondent le <b>royaume d\'Israel</b>, dont Jerusalem devient la capitale avec le roi <b>David</b> (atteste historiquement). Son fils <b>Salomon</b> aurait fait construire le <b>premier Temple</b>.<br><br>Apres lui, le territoire est divise en deux royaumes :<br>- Le royaume d\'Israel (nord) conquis par les <b>Assyriens</b> au <b>VIIIe s. av. J.-C.</b><br>- Le royaume de Judee (sud) detruit par les <b>Babyloniens</b> au <b>VIe s. av. J.-C.</b><br><br>Les Romains brulent le second Temple en <b>70 apr. J.-C.</b> et interdisent Jerusalem en <b>135 apr. J.-C.</b>, amplifiant la <b>diaspora</b>.'},
+    {type:'gong', duration:45},
+    {type:'fitb', segments:[
+      {t:'Le roi '},
+      {blank:'David', alt:['Salomon','Abraham','Moise']},
+      {t:' fait de Jerusalem la capitale. Le royaume du nord est conquis par les '},
+      {blank:'Assyriens', alt:['Babyloniens','Romains','Perses']},
+      {t:' et celui du sud par les '},
+      {blank:'Babyloniens', alt:['Assyriens','Romains','Grecs']},
+      {t:'. Les Romains brulent le Temple en '},
+      {blank:'70 apr. J.-C.', alt:['135 apr. J.-C.','70 av. J.-C.','135 av. J.-C.']},
+      {t:'.'}
+    ]},
+    {type:'mcq', q:'Qui construit le premier Temple de Jerusalem selon la Bible ?',
+     choices:['David','Abraham','Moise','Salomon'],
+     answer:'Salomon',
+     explain:'C\'est Salomon, fils de David, qui aurait fait construire le premier Temple de Jerusalem.'},
+    {type:'bilan', title:'Bilan 3 - La pratique du judaisme',
+     text:'La disparition du Temple a transforme le culte : le <b>shabbat</b>, les juifs se reunissent dans les <b>synagogues</b> pour prier et lire la <b>Torah</b>. Les <b>rabbins</b> deviennent les chefs religieux.<br><br>Les juifs respectent des <b>regles religieuses et morales</b> : interdits alimentaires, respect du shabbat. Ils commemborent des grandes fetes dont la plus importante est <b>Pessah</b> (la Paque juive, rappelant la sortie d\'Egypte).<br><br>Dans les arts, les symboles du judaisme sont le <b>Temple</b>, l\'<b>Arche d\'alliance</b> et la <b>Menorah</b> (chandelier a 7 branches).'},
+    {type:'gong', duration:45},
+    {type:'fitb', segments:[
+      {t:'Le jour du '},
+      {blank:'shabbat', alt:['Pessah','Kippour','vendredi']},
+      {t:' les juifs se reunissent dans les '},
+      {blank:'synagogues', alt:['temples','cathedrales','mosquees']},
+      {t:' pour lire la '},
+      {blank:'Torah', alt:['Bible','Coran','Talmud']},
+      {t:'. La fete la plus importante est '},
+      {blank:'Pessah', alt:['Hanoukka','Kippour','Souccot']},
+      {t:'. La Menorah a '},
+      {blank:'7', alt:['5','9','12']},
+      {t:' branches.'}
+    ]},
+    {type:'mcq', q:'Quelle fete commemore la sortie d\'Egypte ?',
+     choices:['Le shabbat','Hanoukka','Pessah','Souccot'],
+     answer:'Pessah',
+     explain:'Pessah, la Paque juive, est la fete la plus importante du calendrier juif.'},
+    {type:'tf', q:'La Menorah est un chandelier a 5 branches.',
+     answer:false,
+     explain:'Faux ! La Menorah est un chandelier a 7 branches.'}
+  ]
+},
+{
+  id:'s7', name:'Session 7 - Grand quiz final',
+  icon:'&#127942;', desc:'Revision complete - 15 questions',
+  xpReward:200,
+  lives:5,
+  steps:[
+    {type:'lesson', emoji:'&#127942;', title:'Grand quiz de revision',
+     text:'C\'est la session finale ! <b>15 questions</b> couvrant l\'ensemble du chapitre.<br><br>Tu as <b>5 vies</b>. Montre ce que tu as appris !'},
+    {type:'mcq', q:'Quels sont les deux grands personnages bibliques du chapitre ?',
+     choices:['Moise et Salomon','Abraham et David','Abraham et Moise','David et Salomon'],
+     answer:'Abraham et Moise',
+     explain:'Abraham (alliance avec Yahve) et Moise (guide les Hebreux hors d\'Egypte) sont les deux grandes figures.'},
+    {type:'tf', q:'Le mot "Bible" vient de l\'hebreu et signifie "alliance".',
+     answer:false,
+     explain:'Faux ! "Bible" vient du grec et signifie "les livres".'},
+    {type:'mcq', q:'Quelle est la capitale du royaume hebreu fondee par David ?',
+     choices:['Babylone','Jerusalem','Le Caire','Damas'],
+     answer:'Jerusalem',
+     explain:'Le roi David fait de Jerusalem la capitale du royaume d\'Israel.'},
+    {type:'input', q:'Comment s\'appelle le dieu unique des Hebreux ?',
+     answer:'yahve', display:'Yahve',
+     explain:'Yahve est le nom donne a Dieu par les Hebreux dans la Bible hebraique.'},
+    {type:'mcq', q:'Qu\'est-ce que l\'Arche d\'alliance ?',
+     choices:['Un bateau de Noe','Le coffre contenant les Tables de la Loi','Le premier Temple','Un symbole romain'],
+     answer:'Le coffre contenant les Tables de la Loi',
+     explain:'L\'Arche d\'alliance est un coffre precieux qui contenait les Tables de la Loi.'},
+    {type:'tf', q:'Les Hebreux ont toujours ete monotheistes.',
+     answer:false,
+     explain:'Faux ! D\'apres les historiens, les Hebreux ont d\'abord ete polytheistes avant d\'adopter le monotheisme.'},
+    {type:'mcq', q:'Dans quel ordre ces invasions se sont-elles produites ?',
+     choices:['Babyloniens - Assyriens - Romains','Romains - Assyriens - Babyloniens','Assyriens - Babyloniens - Romains','Babyloniens - Romains - Assyriens'],
+     answer:'Assyriens - Babyloniens - Romains',
+     explain:'VIIIe s. av. J.-C. : Assyriens. VIe s. av. J.-C. : Babyloniens. 70-135 apr. J.-C. : Romains.'},
+    {type:'mcq', q:'En quelle annee les Romains interdisent-ils Jerusalem aux Juifs ?',
+     choices:['70 av. J.-C.','70 apr. J.-C.','135 av. J.-C.','135 apr. J.-C.'],
+     answer:'135 apr. J.-C.',
+     explain:'En 135 apres J.-C., les Romains interdisent Jerusalem aux Juifs, amplifiant encore la diaspora.'},
+    {type:'input', q:'Comment s\'appelle la fete juive qui rappelle la sortie d\'Egypte ?',
+     answer:'pessah', display:'Pessah',
+     explain:'Pessah (Paque juive) commemore la liberation des Hebreux de l\'esclavage en Egypte.'},
+    {type:'mcq', q:'Qui sont les Assyriens par rapport aux Hebreux ?',
+     choices:['Des allies','Les conquerants du royaume d\'Israel (nord)','Les conquerants du royaume de Judee (sud)','Les constructeurs du Temple'],
+     answer:'Les conquerants du royaume d\'Israel (nord)',
+     explain:'Les Assyriens conquerent le royaume d\'Israel (au nord) au VIIIe siecle av. J.-C.'},
+    {type:'tf', q:'La synagogue remplace le Temple comme lieu de culte apres sa destruction.',
+     answer:true,
+     explain:'Vrai ! Apres la destruction du Temple, les Juifs se reunissent dans les synagogues.'},
+    {type:'mcq', q:'Que signifie "Pessah" ?',
+     choices:['La loi','Le passage','La dispersion','La promesse'],
+     answer:'Le passage',
+     explain:'Pessah signifie "le passage" en hebreu - le passage de l\'esclavage a la liberte.'},
+    {type:'tf', q:'Le rabbin est un chef politique dans les communautes juives.',
+     answer:false,
+     explain:'Faux ! Le rabbin est le chef RELIGIEUX de la communaute.'},
+    {type:'mcq', q:'Quelle affirmation resume le mieux la problematique du chapitre ?',
+     choices:[
+       'Les Hebreux ont invente l\'ecriture',
+       'Le monotheisme juif est ne progressivement face aux epreuves du peuple hebreu',
+       'Les Hebreux ont toujours vecu en Palestine',
+       'Le judaisme est ne a Babylone'
+     ],
+     answer:'Le monotheisme juif est ne progressivement face aux epreuves du peuple hebreu',
+     explain:'Le monotheisme juif s\'est construit a travers les epreuves (exodes, invasions, diaspora).'}
+  ]
+}
+];
+
+// ============================================================
+// STATE & RANKING
+// ============================================================
+var st = {xp:0, done:{}};
+function loadSt(){try{var s=JSON.parse(localStorage.getItem('hq-st')||'{}');st=Object.assign({xp:0,done:{}},s);}catch(e){}}
+function saveSt(){localStorage.setItem('hq-st',JSON.stringify(st));}
+
+function loadRanking(){try{return JSON.parse(localStorage.getItem('hq-rank')||'[]');}catch(e){return[];}}
+function saveRanking(r){localStorage.setItem('hq-rank',JSON.stringify(r));}
+function addRankEntry(name,score,sessName){
+  var r=loadRanking();
+  r.push({name:name,score:score,sess:sessName,date:new Date().toLocaleDateString('fr-FR')});
+  r.sort(function(a,b){return b.score-a.score;});
+  saveRanking(r.slice(0,5));
+}
+function renderRanking(targetId){
+  var r=loadRanking();
+  var el=document.getElementById(targetId);
+  if(!el) return;
+  if(!r.length){el.innerHTML='<div style="text-align:center;color:var(--txt2);font-size:13px;padding:10px">Aucun score enregistre</div>';return;}
+  var medals=['&#129351;','&#129352;','&#129353;','4','5'];
+  el.innerHTML='';
+  r.forEach(function(e,i){
+    var row=document.createElement('div');
+    row.className='rank-row r'+(i+1);
+    row.innerHTML='<div class="rank-medal">'+medals[i]+'</div><div class="rank-info"><div class="rank-name">'+e.name+'</div><div class="rank-date">'+e.sess+' - '+e.date+'</div></div><div class="rank-pts">'+e.score+' pts</div>';
+    el.appendChild(row);
+  });
+}
+
+// ============================================================
+// ENCOURAGEMENT
+// ============================================================
+var ENC={
+  perfect:[
+    {star:'&#127942;',msg:'Extraordinaire ! Tout bon ! Tu es un vrai historien de l\'Antiquite !'},
+    {star:'&#11088;',msg:'Parfait ! Aucune erreur ! Continue comme ca et tu vas epater toute la classe !'},
+    {star:'&#127775;',msg:'Incroyable ! 100% de reussite ! Tu maitrises ce chapitre sur le bout des doigts !'},
+    {star:'&#127894;',msg:'Bravo champion ! Score parfait ! Les Hebreux anciens seraient fiers de toi !'}
+  ],
+  good:[
+    {star:'&#128522;',msg:'Tres bien ! Tu connais bien ce chapitre. Encore un petit effort et tu seras au top !'},
+    {star:'&#128170;',msg:'Bien joue ! Tu progresses vraiment. Refais les questions ratees et tu auras tout !'},
+    {star:'&#128218;',msg:'Bon travail ! Tu as bien retenu l\'essentiel. Continue a reviser !'},
+    {star:'&#128077;',msg:'C\'est bien ! Tu es sur la bonne voie. Un peu de revision et tu vas tout maitriser !'}
+  ],
+  low:[
+    {star:'&#127807;',msg:'C\'est un debut ! Relis les bilans doucement et tu vas progresser !'},
+    {star:'&#128161;',msg:'Ne te decourage pas ! Regarde tes erreurs ci-dessous et recommence.'},
+    {star:'&#128260;',msg:'Continue d\'essayer ! Relis le cours et reviens. Tu vas y arriver !'},
+    {star:'&#10024;',msg:'C\'est bien d\'essayer ! Consulte le resume de tes erreurs et retente ta chance.'}
+  ]
+};
+function getEnc(correct,total){
+  var pct=total>0?correct/total:0;
+  var bank=pct>=1?ENC.perfect:pct>=0.6?ENC.good:ENC.low;
+  return bank[Math.floor(Math.random()*bank.length)];
+}
+
+// ============================================================
+// ENGINE
+// ============================================================
+var cur={session:null,steps:[],idx:0,score:0,correct:0,lives:3,answered:false,errors:[]};
+var gongIv=null;
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active');});
+  document.getElementById(id).classList.add('active');
+  document.getElementById('app').scrollTop=0;
+}
+function goHome(){stopGong();renderHome();showScreen('screen-home');}
+
+function renderHome(){
+  document.getElementById('xp-disp').textContent=st.xp;
+  var pct=Math.min(100,Math.round((st.xp/700)*100));
+  document.getElementById('xp-fill').style.width=pct+'%';
+  document.getElementById('xp-label').textContent=st.xp+' / 700 XP';
+  var list=document.getElementById('sessions-list');
+  list.innerHTML='';
+  SESSIONS.forEach(function(s){
+    var done=!!st.done[s.id];
+    var card=document.createElement('div');
+    card.className='sess-card '+(done?'done':'unlocked');
+    card.innerHTML='<div class="sess-icon">'+s.icon+'</div><div class="sess-info"><div class="sess-name">'+s.name+'</div><div class="sess-desc">'+s.desc+'</div></div><div class="'+(done?'sess-done-badge':'sess-badge')+'">'+(done?'&#10003;':'10 min')+'</div>';
+    card.addEventListener('click',function(){startSession(s);});
+    list.appendChild(card);
+  });
+}
+
+function startSession(s){
+  stopGong();
+  cur.session=s; cur.steps=s.steps.slice();
+  cur.idx=0; cur.score=0; cur.correct=0;
+  cur.lives=s.lives||3;
+  cur.answered=false; cur.errors=[];
+  showScreen('screen-session');
+  renderLives();
+  renderStep();
+}
+
+function advance(){stopGong();cur.idx++;document.getElementById('app').scrollTop=0;renderStep();}
+
+function renderLives(){
+  var w=document.getElementById('q-lives');
+  w.innerHTML='';
+  for(var i=0;i<cur.lives;i++){
+    var h=document.createElement('span');h.className='heart';h.innerHTML='&#10084;';w.appendChild(h);
+  }
+}
+function loseLife(){
+  cur.lives=Math.max(0,cur.lives-1);
+  var hearts=document.querySelectorAll('.heart');
+  for(var i=hearts.length-1;i>=0;i--){if(!hearts[i].classList.contains('lost')){hearts[i].classList.add('lost');break;}}
+}
+
+function renderStep(){
+  var total=cur.steps.length;
+  document.getElementById('q-pfill').style.width=Math.round((cur.idx/total)*100)+'%';
+  if(cur.idx>=total||cur.lives<=0){endSession();return;}
+  var step=cur.steps[cur.idx];
+  cur.answered=false;
+  var c=document.getElementById('session-content');
+  while(c.firstChild)c.removeChild(c.firstChild);
+  var map={lesson:doLesson,timeline:doTimeline,bilan:doBilan,gong:doGong,fitb:doFITB,
+           flashcard:doFlashcard,mcq:doMCQ,tf:doTF,input:doInput,illustration:doIllus};
+  if(map[step.type])map[step.type](step,c);
+}
+
+function mkBtn(txt,cls,fn){var b=document.createElement('button');b.className=cls;b.innerHTML=txt;b.addEventListener('click',fn);return b;}
+function mkFB(c){var fb=document.createElement('div');fb.className='feedback';c.appendChild(fb);return fb;}
+function showFB(fb,ok,msg){fb.className='feedback '+(ok?'ok':'ko');fb.innerHTML='<div class="fb-t">'+(ok?'&#10003; Correct !':'&#10007; Pas tout a fait...')+'</div><div class="fb-d">'+(msg||'')+'</div>';}
+function mkNext(c){var b=mkBtn('Continuer &#8594;','btn-next',advance);b.style.display='none';c.appendChild(b);return b;}
+
+function doLesson(s,c){
+  var card=document.createElement('div');card.className='lesson-intro';
+  card.innerHTML='<div class="lesson-emoji">'+s.emoji+'</div><div class="lesson-title">'+s.title+'</div><div class="lesson-text">'+s.text+'</div>';
+  c.appendChild(card);c.appendChild(mkBtn('Continuer &#8594;','btn-primary',advance));
+}
+
+function doTimeline(s,c){
+  var card=document.createElement('div');card.className='lesson-intro';
+  var html='<div class="lesson-emoji">&#128197;</div><div class="lesson-title">'+s.title+'</div><div style="font-size:12px;color:var(--txt2);margin-bottom:12px;font-style:italic">Du plus ancien au plus recent</div><div class="timeline">';
+  s.events.forEach(function(e){
+    var col=e.bc?'var(--gold)':'#06FFC8';
+    html+='<div class="tl-item"><div class="tl-dot" style="background:'+col+';border-color:var(--dark)"></div><div class="tl-date" style="color:'+col+'">'+e.date+'</div><div class="tl-fact">'+e.fact+'</div></div>';
+  });
+  html+='</div><div style="font-size:11px;color:var(--txt2);margin-top:8px">&#127541; Avant J.-C. &nbsp;|&nbsp; &#128994; Apres J.-C.</div>';
+  card.innerHTML=html;c.appendChild(card);
+  c.appendChild(mkBtn('J\'ai retenu &#8594;','btn-primary',advance));
+}
+
+function doBilan(s,c){
+  var card=document.createElement('div');card.className='bilan-card';
+  card.innerHTML='<div class="bilan-title">&#128203; '+s.title+'</div><div class="bilan-text">'+s.text+'</div>';
+  c.appendChild(card);c.appendChild(mkBtn('Lu et retenu &#8594;','btn-primary',advance));
+}
+
+function stopGong(){if(gongIv){clearInterval(gongIv);gongIv=null;}}
+
+function doGong(s,c){
+  var dur=s.duration||45;
+  var wrap=document.createElement('div');wrap.className='gong-screen';
+  var inner=document.createElement('div');
+  inner.innerHTML='<div class="gong-title">&#129496; Pause memorisation</div><div class="gong-msg">Ferme les yeux et reformule dans ta tete ce que tu viens de lire.</div><div class="gong-circle-wrap"><div class="gong-ring"></div><div class="gong-ring"></div><div class="gong-ring"></div><div class="gong-inner">&#128276;</div></div><div class="gong-timer" id="gong-t">'+dur+'</div><div class="gong-timer-lbl">secondes</div>';
+  wrap.appendChild(inner);
+  wrap.appendChild(mkBtn('Passer &#8594;','gong-skip',function(){stopGong();advance();}));
+  c.appendChild(wrap);
+  playGong();
+  var rem=dur;
+  gongIv=setInterval(function(){
+    rem--;
+    var el=document.getElementById('gong-t');
+    if(el){el.textContent=rem;el.className='gong-timer'+(rem<=10?' urgent':'');}
+    if(rem<=0){stopGong();playGong();setTimeout(function(){advance();},1500);}
+  },1000);
+}
+
+function playGong(){
+  try{
+    var ctx=new(window.AudioContext||window.webkitAudioContext)();
+    [[110,80,0.4,4],[220,160,0.2,3]].forEach(function(p){
+      var o=ctx.createOscillator(),g=ctx.createGain();
+      o.connect(g);g.connect(ctx.destination);
+      o.frequency.setValueAtTime(p[0],ctx.currentTime);
+      o.frequency.exponentialRampToValueAtTime(p[1],ctx.currentTime+2);
+      o.type='sine';
+      g.gain.setValueAtTime(p[2],ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+p[3]);
+      o.start(ctx.currentTime);o.stop(ctx.currentTime+p[3]);
+    });
+  }catch(e){}
+}
+
+function doMCQ(s,c){
+  var qc=document.createElement('div');qc.className='q-card';
+  qc.innerHTML='<div class="q-type-badge">QCM</div><div class="q-text">'+s.q+'</div>';
+  c.appendChild(qc);
+  var grid=document.createElement('div');grid.className='mcq-grid';
+  var fb=mkFB(c);var nb=mkNext(c);var btns=[];
+  shuffle(s.choices.slice()).forEach(function(ch){
+    var b=document.createElement('button');b.className='mcq-btn';b.textContent=ch;
+    b.addEventListener('click',function(){
+      if(cur.answered)return;cur.answered=true;
+      btns.forEach(function(x){x.disabled=true;});
+      var ok=(ch===s.answer);
+      b.classList.add(ok?'correct':'wrong');
+      if(!ok){btns.forEach(function(x){if(x.textContent===s.answer)x.classList.add('correct');});loseLife();cur.errors.push({q:s.q,ans:s.answer});}
+      else{cur.score+=10;cur.correct++;}
+      showFB(fb,ok,s.explain);nb.style.display='block';
+    });
+    btns.push(b);grid.appendChild(b);
+  });
+  c.insertBefore(grid,fb);
+}
+
+function doTF(s,c){
+  var qc=document.createElement('div');qc.className='q-card';
+  qc.innerHTML='<div class="q-type-badge">VRAI ou FAUX</div><div class="q-text">'+s.q+'</div>';
+  c.appendChild(qc);
+  var grid=document.createElement('div');grid.className='tf-grid';
+  var fb=mkFB(c);var nb=mkNext(c);var btns=[];
+  [['VRAI',true],['FAUX',false]].forEach(function(pair){
+    var b=document.createElement('button');b.className='tf-btn';b.textContent=pair[0];
+    b.addEventListener('click',function(){
+      if(cur.answered)return;cur.answered=true;
+      btns.forEach(function(x){x.disabled=true;});
+      var ok=(pair[1]===s.answer);
+      b.classList.add(ok?'correct':'wrong');
+      if(!ok){btns.forEach(function(x){if((x.textContent==='VRAI')===s.answer)x.classList.add('correct');});loseLife();cur.errors.push({q:s.q,ans:s.answer?'VRAI':'FAUX'});}
+      else{cur.score+=10;cur.correct++;}
+      showFB(fb,ok,s.explain);nb.style.display='block';
+    });
+    btns.push(b);grid.appendChild(b);
+  });
+  c.insertBefore(grid,fb);
+}
+
+function doInput(s,c){
+  var qc=document.createElement('div');qc.className='q-card';
+  qc.innerHTML='<div class="q-type-badge">REPONSE LIBRE</div><div class="q-text">'+s.q+'</div>';
+  c.appendChild(qc);
+  var wrap=document.createElement('div');wrap.className='input-wrap';
+  var inp=document.createElement('input');
+  inp.type='text';inp.className='txt-input';inp.placeholder='Ta reponse...';
+  inp.setAttribute('autocomplete','off');inp.setAttribute('autocorrect','off');inp.setAttribute('spellcheck','false');
+  var fb=mkFB(c);var nb=mkNext(c);
+  function check(){
+    if(cur.answered)return;
+    var v=inp.value.trim().toLowerCase();if(!v)return;
+    cur.answered=true;cb.disabled=true;
+    var ok=(v===s.answer.toLowerCase()||(s.display&&v===s.display.toLowerCase()));
+    inp.classList.add(ok?'correct':'wrong');
+    if(!ok){loseLife();cur.errors.push({q:s.q,ans:s.display||s.answer});}
+    else{cur.score+=15;cur.correct++;}
+    showFB(fb,ok,s.explain+(ok?'':' Reponse : '+(s.display||s.answer)));
+    nb.style.display='block';
+  }
+  var cb=mkBtn('Verifier','btn-check',check);
+  wrap.appendChild(inp);wrap.appendChild(cb);c.appendChild(wrap);c.appendChild(fb);c.appendChild(nb);
+  inp.addEventListener('keydown',function(e){if(e.key==='Enter')check();});
+  setTimeout(function(){inp.focus();},50);
+}
+
+function doFlashcard(s,c){
+  var hint=document.createElement('div');hint.style.cssText='font-size:11px;color:var(--txt2);margin-bottom:10px;';hint.textContent='FLASHCARD - Appuie pour voir la definition';
+  c.appendChild(hint);
+  var card=document.createElement('div');card.className='flashcard';
+  card.innerHTML='<div class="fc-word">'+s.word+'</div><div class="fc-tap">Appuie pour voir la definition</div><div style="display:none" id="fc-def">'+s.def+'</div><div style="display:none;font-size:11px;color:var(--txt2);margin-top:6px;font-style:italic">'+s.source+'</div>';
+  c.appendChild(card);
+  var nb=mkBtn('Carte suivante &#8594;','btn-primary',advance);nb.style.display='none';c.appendChild(nb);
+  card.addEventListener('click',function(){
+    card.classList.toggle('flipped');
+    if(card.classList.contains('flipped')){
+      card.querySelector('.fc-tap').style.display='none';
+      card.querySelectorAll('[style]').forEach(function(el){el.style.display='block';});
+      nb.style.display='block';
+    }
+  });
+}
+
+var fitbSt={segs:[],filled:[],selW:null,selI:-1};
+function doFITB(s,c){
+  fitbSt.segs=s.segments;
+  fitbSt.filled=s.segments.map(function(){return null;});
+  fitbSt.selW=null;fitbSt.selI=-1;
+  var seen={};var words=[];
+  s.segments.forEach(function(sg){
+    if(sg.blank){
+      if(!seen[sg.blank]){seen[sg.blank]=1;words.push(sg.blank);}
+      sg.alt.forEach(function(a){if(!seen[a]){seen[a]=1;words.push(a);}});
+    }
+  });
+  words=shuffle(words);
+  var card=document.createElement('div');card.className='fitb-card';
+  var badge=document.createElement('div');badge.className='fitb-badge';badge.textContent='TEXTE A TROUS - Clique un mot, puis le trou';
+  var textEl=document.createElement('div');textEl.className='fitb-text';textEl.id='ftb-txt';
+  card.appendChild(badge);card.appendChild(textEl);c.appendChild(card);
+  var cw=document.createElement('div');cw.className='fitb-choices';
+  var wbtns=[];
+  words.forEach(function(w,i){
+    var b=document.createElement('button');b.className='fitb-choice';b.textContent=w;
+    b.addEventListener('click',function(){
+      if(b.classList.contains('used'))return;
+      wbtns.forEach(function(x){x.style.outline='';});
+      fitbSt.selW=w;fitbSt.selI=i;b.style.outline='2px solid var(--gold2)';
+    });
+    wbtns.push(b);cw.appendChild(b);
+  });
+  c.appendChild(cw);
+  var vb=mkBtn('Verifier mes reponses','fitb-validate',function(){checkFITB(wbtns);});
+  c.appendChild(vb);
+  var fb=mkFB(c);
+  var nb=mkNext(c);nb.id='ftb-nb';
+  buildFITB(textEl,wbtns);
+}
+function buildFITB(el,wbtns){
+  if(!el)el=document.getElementById('ftb-txt');
+  if(!el)return;
+  while(el.firstChild)el.removeChild(el.firstChild);
+  fitbSt.segs.forEach(function(sg,i){
+    if(!sg.blank){el.appendChild(document.createTextNode(sg.t));}
+    else{
+      var sp=document.createElement('span');sp.className='fitb-blank';sp.dataset.idx=i;
+      sp.textContent=fitbSt.filled[i]||'______';
+      if(!fitbSt.filled[i])sp.style.color='var(--txt2)';
+      sp.addEventListener('click',function(){
+        if(!fitbSt.selW)return;
+        var old=fitbSt.filled[i];
+        if(old&&wbtns)wbtns.forEach(function(b){if(b.textContent===old){b.classList.remove('used');b.style.outline='';}});
+        fitbSt.filled[i]=fitbSt.selW;
+        if(wbtns&&fitbSt.selI>=0){wbtns[fitbSt.selI].classList.add('used');wbtns[fitbSt.selI].style.outline='';}
+        fitbSt.selW=null;fitbSt.selI=-1;
+        if(wbtns)wbtns.forEach(function(b){b.style.outline='';});
+        buildFITB(el,wbtns);
+      });
+      el.appendChild(sp);
+    }
+  });
+}
+function checkFITB(wbtns){
+  if(cur.answered)return;
+  var allF=fitbSt.segs.every(function(sg,i){return !sg.blank||fitbSt.filled[i];});
+  var fb=document.querySelector('#session-content .feedback');
+  if(!allF){if(fb){fb.className='feedback ko';fb.innerHTML='<div class="fb-t">Remplis tous les trous !</div>';}return;}
+  cur.answered=true;
+  var ok=0,tot=0;
+  var el=document.getElementById('ftb-txt');
+  fitbSt.segs.forEach(function(sg,i){
+    if(!sg.blank)return;tot++;
+    var sp=el?el.querySelector('[data-idx="'+i+'"]'):null;
+    if(fitbSt.filled[i]===sg.blank){ok++;if(sp)sp.classList.add('correct');}
+    else{if(sp)sp.classList.add('wrong');}
+  });
+  var allOk=(ok===tot);
+  if(allOk){cur.score+=20;cur.correct++;}else if(ok>0){cur.score+=5;}else{loseLife();}
+  if(fb){
+    fb.className='feedback '+(allOk?'ok':'ko');
+    fb.innerHTML='<div class="fb-t">'+(allOk?'&#10003; Parfait !':'&#10007; '+ok+'/'+tot+' corrects')+'</div>'+(allOk?'':'<div class="fb-d">Les cases rouges sont incorrectes.</div>');
+  }
+  var nb=document.getElementById('ftb-nb');if(nb)nb.style.display='block';
+}
+
+function doIllus(s,c){
+  var wrap=document.createElement('div');wrap.className='illus-wrap';
+  if(s.kind==='tables'){
+    wrap.innerHTML='<svg viewBox="0 0 360 260" xmlns="http://www.w3.org/2000/svg"><rect width="360" height="260" fill="#1B0F05"/><rect width="360" height="130" fill="#0A1628"/><circle cx="40" cy="20" r="1.5" fill="#FFD23F" opacity="0.8"/><circle cx="200" cy="15" r="1.5" fill="#FFD23F" opacity="0.9"/><circle cx="320" cy="20" r="1.5" fill="#FFD23F" opacity="0.8"/><polygon points="80,130 180,40 280,130" fill="#3D2B1F"/><polygon points="110,130 180,60 250,130" fill="#4D3B2F"/><rect y="130" width="360" height="130" fill="#2C1A08"/><polygon points="180,45 140,130 220,130" fill="#FFD23F" opacity="0.1"/><rect x="100" y="88" width="65" height="85" rx="30" fill="#D4B896" stroke="#C9A84C" stroke-width="2"/><rect x="100" y="115" width="65" height="58" rx="5" fill="#D4B896"/><line x1="112" y1="125" x2="152" y2="125" stroke="#5C3D1E" stroke-width="1.5"/><line x1="112" y1="135" x2="152" y2="135" stroke="#5C3D1E" stroke-width="1.5"/><line x1="112" y1="145" x2="152" y2="145" stroke="#5C3D1E" stroke-width="1.5"/><line x1="112" y1="155" x2="152" y2="155" stroke="#5C3D1E" stroke-width="1.5"/><line x1="112" y1="165" x2="152" y2="165" stroke="#5C3D1E" stroke-width="1.5"/><text x="132" y="108" text-anchor="middle" font-family="serif" font-size="9" fill="#5C3D1E">I - V</text><rect x="195" y="88" width="65" height="85" rx="30" fill="#D4B896" stroke="#C9A84C" stroke-width="2"/><rect x="195" y="115" width="65" height="58" rx="5" fill="#D4B896"/><line x1="207" y1="125" x2="247" y2="125" stroke="#5C3D1E" stroke-width="1.5"/><line x1="207" y1="135" x2="247" y2="135" stroke="#5C3D1E" stroke-width="1.5"/><line x1="207" y1="145" x2="247" y2="145" stroke="#5C3D1E" stroke-width="1.5"/><line x1="207" y1="155" x2="247" y2="155" stroke="#5C3D1E" stroke-width="1.5"/><line x1="207" y1="165" x2="247" y2="165" stroke="#5C3D1E" stroke-width="1.5"/><text x="227" y="108" text-anchor="middle" font-family="serif" font-size="9" fill="#5C3D1E">VI - X</text><text x="180" y="213" text-anchor="middle" font-family="serif" font-size="13" fill="#C9A84C" font-weight="bold">Les Tables de la Loi</text></svg><div class="illus-caption">Les Tables de la Loi remises par Dieu a Moise sur le mont Sinai</div>';
+  } else {
+    wrap.innerHTML='<svg viewBox="0 0 360 300" xmlns="http://www.w3.org/2000/svg"><rect width="360" height="300" fill="#0A1628"/><ellipse cx="80" cy="100" rx="75" ry="60" fill="#1B4E6B" opacity="0.8"/><text x="42" y="105" font-family="serif" font-size="9" fill="#4A9FBF" font-style="italic">Mer Mediter-</text><text x="42" y="116" font-family="serif" font-size="9" fill="#4A9FBF" font-style="italic">ranee</text><path d="M 220 60 Q 225 120 215 180 Q 210 220 218 260" stroke="#4A9FBF" stroke-width="3" fill="none" opacity="0.7"/><text x="226" y="150" font-family="serif" font-size="8" fill="#4A9FBF">Jourdain</text><ellipse cx="230" cy="200" rx="18" ry="28" fill="#1B4E6B" opacity="0.9"/><text x="213" y="204" font-family="serif" font-size="7" fill="#4A9FBF">Mer</text><text x="211" y="213" font-family="serif" font-size="7" fill="#4A9FBF">Morte</text><path d="M 155 65 L 260 65 L 265 75 L 260 140 L 220 145 L 210 160 L 165 150 L 155 140 Z" fill="#1B4E6B" opacity="0.75" stroke="#06FFC8" stroke-width="2"/><text x="200" y="108" text-anchor="middle" font-family="serif" font-size="10" fill="#06FFC8" font-weight="bold">Royaume</text><text x="200" y="120" text-anchor="middle" font-family="serif" font-size="10" fill="#06FFC8" font-weight="bold">d Israel</text><text x="200" y="132" text-anchor="middle" font-family="serif" font-size="8" fill="#06FFC8">(Nord)</text><path d="M 165 150 L 210 160 L 220 145 L 230 165 L 225 230 L 200 245 L 170 240 L 155 200 L 160 165 Z" fill="#3D2B1F" opacity="0.9" stroke="#C9A84C" stroke-width="2"/><text x="192" y="192" text-anchor="middle" font-family="serif" font-size="10" fill="#C9A84C" font-weight="bold">Royaume</text><text x="192" y="204" text-anchor="middle" font-family="serif" font-size="10" fill="#C9A84C" font-weight="bold">de Judee</text><text x="192" y="216" text-anchor="middle" font-family="serif" font-size="8" fill="#C9A84C">(Sud)</text><circle cx="200" cy="163" r="5" fill="#FF6B35" stroke="#FFD23F" stroke-width="1.5"/><text x="210" y="160" font-family="serif" font-size="9" fill="#FFD23F" font-weight="bold">Jerusalem</text><path d="M 150 60 L 265 60 L 270 80 L 265 260 L 155 265 L 145 200 L 148 120 Z" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="5,4" opacity="0.4"/><rect x="10" y="245" width="125" height="46" rx="6" fill="#0A1628" opacity="0.95" stroke="#333" stroke-width="1"/><rect x="16" y="252" width="11" height="8" rx="2" fill="#1B4E6B" stroke="#06FFC8" stroke-width="1"/><text x="31" y="259" font-family="serif" font-size="8" fill="#06FFC8">Royaume Israel (nord)</text><rect x="16" y="265" width="11" height="8" rx="2" fill="#3D2B1F" stroke="#C9A84C" stroke-width="1"/><text x="31" y="272" font-family="serif" font-size="8" fill="#C9A84C">Royaume Judee (sud)</text><circle cx="21" cy="282" r="4" fill="#FF6B35" stroke="#FFD23F" stroke-width="1"/><text x="31" y="285" font-family="serif" font-size="8" fill="#FFD23F">Jerusalem</text><text x="180" y="22" text-anchor="middle" font-family="serif" font-size="13" fill="#C9A84C" font-weight="bold">Les deux royaumes hebreux</text><text x="180" y="38" text-anchor="middle" font-family="serif" font-size="9" fill="#8A6A3A">Xe - VIe siecle avant J.-C.</text></svg><div class="illus-caption">Les royaumes d Israel et de Judee avec Jerusalem - Palestine actuelle (pointilles)</div>';
+  }
+  c.appendChild(wrap);
+  c.appendChild(mkBtn('Continuer &#8594;','btn-primary',advance));
+}
+
+function endSession(){
+  var s=cur.session;
+  var xpG=Math.round(s.xpReward*(cur.lives>0?1:0.5));
+  st.xp+=xpG;st.done[s.id]=true;saveSt();
+  var qCount=cur.steps.filter(function(x){return ['mcq','tf','input','fitb'].includes(x.type);}).length;
+  var enc=getEnc(cur.correct,qCount);
+  var encEl=document.getElementById('res-encourage');
+  document.getElementById('res-star').innerHTML=enc.star;
+  document.getElementById('res-txt').textContent=enc.msg;
+  encEl.style.display='block';
+  document.getElementById('res-emblem').innerHTML=cur.correct>=qCount*0.8?'&#127963;':'&#128220;';
+  document.getElementById('res-title').textContent=cur.score>=80?'Excellent !':cur.score>=40?'Bien joue !':'Continue !';
+  document.getElementById('res-sub').textContent='+'+xpG+' XP ajoutes';
+  document.getElementById('res-score').textContent=cur.score;
+  document.getElementById('res-correct').textContent=cur.correct;
+  document.getElementById('res-xp').textContent='+'+xpG;
+  document.getElementById('res-total').textContent=Object.keys(st.done).length+'/7';
+  var errEl=document.getElementById('res-errors');errEl.innerHTML='';
+  if(cur.errors.length>0){
+    var recap=document.createElement('div');recap.className='errors-recap';
+    recap.innerHTML='<div class="errors-recap-title">&#128204; A revoir ('+cur.errors.length+' erreur'+(cur.errors.length>1?'s':'')+')</div>';
+    cur.errors.forEach(function(e){
+      var item=document.createElement('div');item.className='error-item';
+      item.innerHTML='<div class="error-q">'+e.q+'</div><div class="error-ans">&#10003; Bonne reponse : <b>'+e.ans+'</b></div>';
+      recap.appendChild(item);
+    });
+    errEl.appendChild(recap);
+  }
+  document.getElementById('rank-input').value='';
+  document.getElementById('rank-save').textContent='Sauver';
+  document.getElementById('rank-save').disabled=false;
+  renderRanking('ranking-mini');
+  showScreen('screen-results');
+}
+
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+
+// ============================================================
+// INIT
+// ============================================================
+document.addEventListener('DOMContentLoaded',function(){
+  loadSt();renderHome();
+  document.getElementById('btn-back').addEventListener('click',goHome);
+  document.getElementById('btn-ranking').addEventListener('click',function(){renderRanking('ranking-full');showScreen('screen-ranking');});
+  document.getElementById('btn-ranking-back').addEventListener('click',goHome);
+  document.getElementById('btn-ranking-home').addEventListener('click',goHome);
+  document.getElementById('btn-retry').addEventListener('click',function(){startSession(cur.session);});
+  document.getElementById('btn-home').addEventListener('click',goHome);
+  document.getElementById('rank-save').addEventListener('click',function(){
+    var name=document.getElementById('rank-input').value.trim();
+    if(!name)return;
+    addRankEntry(name,cur.score,cur.session?cur.session.name:'');
+    document.getElementById('rank-save').textContent='Sauve !';
+    document.getElementById('rank-save').disabled=true;
+    renderRanking('ranking-mini');
+  });
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
+});
+</script>
+</body>
+</html>
